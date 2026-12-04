@@ -4,74 +4,124 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>JSON Comparer</title>
-  <meta name="description" content="Compare two JSON documents. Runs fully in your browser — nothing is uploaded." />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='80'>{}</text></svg>" />
+  <meta name="description" content="Find every difference between two JSON documents. Runs in your browser, nothing is uploaded." />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#1E3FD8" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%231E3FD8'/><text x='16' y='22' font-family='monospace' font-size='16' font-weight='700' fill='%23F4F5F2' text-anchor='middle'>{}</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400;500;700&display=swap" />
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="bar">
-    <h1><span class="brace">{ }</span> JSON Comparer</h1>
-    <p class="tag">Runs in your browser. Nothing is uploaded.</p>
+  <a class="skip" href="#editors">Skip to editors</a>
+
+  <header class="band">
+    <div class="wrap band-inner">
+      <p class="wordmark"><span class="wm-brace" aria-hidden="true">{&thinsp;}</span> json comparer</p>
+      <h1>Find every difference between two JSON documents.</h1>
+      <p class="band-sub">Paths, values and types, side by side. Everything runs in your browser.</p>
+    </div>
   </header>
 
-  <main>
-    <section class="inputs">
-      <div class="pane">
-        <div class="pane-head">
-          <label for="left">Original</label>
-          <div class="actions">
-            <button data-fmt="left" type="button">Format</button>
-            <label class="file">Open file<input type="file" accept=".json,application/json,text/plain" data-file="left" /></label>
-            <button data-clear="left" type="button">Clear</button>
+  <main class="wrap">
+    <section class="editors" id="editors" aria-label="Documents to compare">
+      <div class="doc" data-side="left">
+        <div class="doc-head">
+          <span class="doc-letter" aria-hidden="true">A</span>
+          <label class="doc-label" for="left">Original</label>
+          <div class="doc-tools">
+            <button class="tool" data-fmt="left" type="button"><i class="ph ph-text-align-left" aria-hidden="true"></i><span>Format</span></button>
+            <label class="tool"><i class="ph ph-file-arrow-up" aria-hidden="true"></i><span class="file-label">Open</span><input class="sr-only" type="file" accept=".json,application/json,text/plain" data-file="left" /></label>
+            <button class="tool" data-clear="left" type="button" aria-label="Clear original"><i class="ph ph-x" aria-hidden="true"></i></button>
           </div>
         </div>
-        <textarea id="left" spellcheck="false" placeholder='Paste JSON, e.g. {"name": "a"}'></textarea>
-        <p class="err" id="left-err" role="alert"></p>
+        <textarea id="left" spellcheck="false" autocomplete="off" aria-describedby="left-status" placeholder='{ "id": 1, "name": "Ada" }'></textarea>
+        <p class="status" id="left-status" aria-live="polite"></p>
       </div>
-      <div class="pane">
-        <div class="pane-head">
-          <label for="right">Modified</label>
-          <div class="actions">
-            <button data-fmt="right" type="button">Format</button>
-            <label class="file">Open file<input type="file" accept=".json,application/json,text/plain" data-file="right" /></label>
-            <button data-clear="right" type="button">Clear</button>
+
+      <div class="doc" data-side="right">
+        <div class="doc-head">
+          <span class="doc-letter" aria-hidden="true">B</span>
+          <label class="doc-label" for="right">Modified</label>
+          <div class="doc-tools">
+            <button class="tool" data-fmt="right" type="button"><i class="ph ph-text-align-left" aria-hidden="true"></i><span>Format</span></button>
+            <label class="tool"><i class="ph ph-file-arrow-up" aria-hidden="true"></i><span class="file-label">Open</span><input class="sr-only" type="file" accept=".json,application/json,text/plain" data-file="right" /></label>
+            <button class="tool" data-clear="right" type="button" aria-label="Clear modified"><i class="ph ph-x" aria-hidden="true"></i></button>
           </div>
         </div>
-        <textarea id="right" spellcheck="false" placeholder='Paste JSON, e.g. {"name": "b"}'></textarea>
-        <p class="err" id="right-err" role="alert"></p>
+        <textarea id="right" spellcheck="false" autocomplete="off" aria-describedby="right-status" placeholder='{ "id": 1, "name": "Ada King" }'></textarea>
+        <p class="status" id="right-status" aria-live="polite"></p>
       </div>
     </section>
 
-    <section class="controls">
-      <button id="compare" class="primary" type="button">Compare <kbd>Ctrl/⌘ + Enter</kbd></button>
-      <button id="swap" type="button">Swap ⇄</button>
-      <button id="sample" type="button">Load sample</button>
-      <label><input type="checkbox" id="opt-order" /> Ignore array order</label>
-      <label><input type="checkbox" id="opt-case" /> Ignore string case</label>
-      <label><input type="checkbox" id="opt-sort" checked /> Sort keys in side-by-side view</label>
+    <section class="actions" aria-label="Compare options">
+      <div class="action-main">
+        <button id="compare" class="btn-primary" type="button">
+          <span class="btn-label">Compare</span>
+          <kbd class="kbd" aria-hidden="true"><span class="kbd-mod">Ctrl</span> Enter</kbd>
+        </button>
+        <button id="swap" class="btn-ghost" type="button"><i class="ph ph-arrows-left-right" aria-hidden="true"></i>Swap</button>
+        <button id="sample" class="btn-ghost" type="button"><i class="ph ph-flask" aria-hidden="true"></i>Try a sample</button>
+      </div>
+      <fieldset class="opts">
+        <legend class="sr-only">Options</legend>
+        <label class="chip"><input type="checkbox" id="opt-order" /><span>Ignore array order</span></label>
+        <label class="chip"><input type="checkbox" id="opt-case" /><span>Ignore string case</span></label>
+        <label class="chip"><input type="checkbox" id="opt-sort" checked /><span>Sort keys in side view</span></label>
+      </fieldset>
     </section>
 
-    <section id="result" hidden>
-      <div class="summary" id="summary"></div>
-      <div class="tabs" role="tablist">
-        <button role="tab" aria-selected="true" data-tab="changes" type="button">Changes</button>
-        <button role="tab" aria-selected="false" data-tab="side" type="button">Side by side</button>
+    <section class="results" aria-labelledby="results-title">
+      <h2 id="results-title" class="sr-only">Results</h2>
+
+      <div id="state-empty" class="empty">
+        <p class="empty-title">Nothing compared yet.</p>
+        <p class="empty-body">Paste a document into A and B, or open two files, then press Compare.</p>
+        <button id="start" class="btn-ghost" type="button"><i class="ph ph-cursor-text" aria-hidden="true"></i>Start with A</button>
       </div>
-      <div id="tab-changes" class="tab-panel">
-        <div class="filter">
-          <input id="filter" type="search" placeholder="Filter by path…" />
-          <button id="copy" type="button">Copy changes as JSON</button>
+
+      <div id="state-loading" class="loading" hidden aria-busy="true" aria-label="Comparing">
+        <div class="sk sk-title"></div>
+        <div class="sk-row"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+        <div class="sk sk-line"></div><div class="sk sk-line"></div><div class="sk sk-line short"></div>
+      </div>
+
+      <div id="state-done" hidden>
+        <div class="summary" id="summary" aria-live="polite"></div>
+
+        <div class="tabbar">
+          <div class="tabs" role="tablist" aria-label="Result views">
+            <button role="tab" id="tab-btn-changes" aria-controls="tab-changes" aria-selected="true" type="button">Changes</button>
+            <button role="tab" id="tab-btn-side" aria-controls="tab-side" aria-selected="false" tabindex="-1" type="button">Side by side</button>
+          </div>
+          <div class="tab-tools" id="changes-tools">
+            <label class="search">
+              <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
+              <span class="sr-only">Filter changes by path</span>
+              <input id="filter" type="search" placeholder="Filter by path" autocomplete="off" />
+            </label>
+            <button id="copy" class="btn-ghost" type="button"><i class="ph ph-copy" aria-hidden="true"></i><span>Copy as JSON</span></button>
+          </div>
         </div>
-        <table class="changes">
-          <thead><tr><th>Change</th><th>Path</th><th>Original</th><th>Modified</th></tr></thead>
-          <tbody id="changes-body"></tbody>
-        </table>
-      </div>
-      <div id="tab-side" class="tab-panel" hidden>
-        <div class="side-wrap"><table class="side"><tbody id="side-body"></tbody></table></div>
+
+        <div id="tab-changes" class="panel" role="tabpanel" aria-labelledby="tab-btn-changes" tabindex="0">
+          <table class="changes">
+            <thead><tr><th scope="col">Change</th><th scope="col">Path</th><th scope="col">Original (A)</th><th scope="col">Modified (B)</th></tr></thead>
+            <tbody id="changes-body"></tbody>
+          </table>
+        </div>
+        <div id="tab-side" class="panel" role="tabpanel" aria-labelledby="tab-btn-side" tabindex="0" hidden>
+          <div class="side-wrap"><table class="side"><caption class="sr-only">Line by line comparison</caption><colgroup><col class="c-ln" /><col /><col class="c-ln" /><col /></colgroup><tbody id="side-body"></tbody></table></div>
+        </div>
       </div>
     </section>
   </main>
+
+  <footer class="wrap foot">
+    <p>No data leaves this page. <a href="https://github.com/jayPreak/json-comparer">Source on GitHub</a></p>
+  </footer>
 
   <script type="module" src="app.js"></script>
 </body>
