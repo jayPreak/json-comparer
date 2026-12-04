@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>JSON Comparer</title>
+  <meta name="description" content="Compare two JSON documents. Runs fully in your browser — nothing is uploaded." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='80'>{}</text></svg>" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="bar">
+    <h1><span class="brace">{ }</span> JSON Comparer</h1>
+    <p class="tag">Runs in your browser. Nothing is uploaded.</p>
+  </header>
+
+  <main>
+    <section class="inputs">
+      <div class="pane">
+        <div class="pane-head">
+          <label for="left">Original</label>
+          <div class="actions">
+            <button data-fmt="left" type="button">Format</button>
+            <label class="file">Open file<input type="file" accept=".json,application/json,text/plain" data-file="left" /></label>
+            <button data-clear="left" type="button">Clear</button>
+          </div>
+        </div>
+        <textarea id="left" spellcheck="false" placeholder='Paste JSON, e.g. {"name": "a"}'></textarea>
+        <p class="err" id="left-err" role="alert"></p>
+      </div>
+      <div class="pane">
+        <div class="pane-head">
+          <label for="right">Modified</label>
+          <div class="actions">
+            <button data-fmt="right" type="button">Format</button>
+            <label class="file">Open file<input type="file" accept=".json,application/json,text/plain" data-file="right" /></label>
+            <button data-clear="right" type="button">Clear</button>
+          </div>
+        </div>
+        <textarea id="right" spellcheck="false" placeholder='Paste JSON, e.g. {"name": "b"}'></textarea>
+        <p class="err" id="right-err" role="alert"></p>
+      </div>
+    </section>
+
+    <section class="controls">
+      <button id="compare" class="primary" type="button">Compare <kbd>Ctrl/⌘ + Enter</kbd></button>
+      <button id="swap" type="button">Swap ⇄</button>
+      <button id="sample" type="button">Load sample</button>
+      <label><input type="checkbox" id="opt-order" /> Ignore array order</label>
+      <label><input type="checkbox" id="opt-case" /> Ignore string case</label>
+      <label><input type="checkbox" id="opt-sort" checked /> Sort keys in side-by-side view</label>
+    </section>
+
+    <section id="result" hidden>
+      <div class="summary" id="summary"></div>
+      <div class="tabs" role="tablist">
+        <button role="tab" aria-selected="true" data-tab="changes" type="button">Changes</button>
+        <button role="tab" aria-selected="false" data-tab="side" type="button">Side by side</button>
+      </div>
+      <div id="tab-changes" class="tab-panel">
+        <div class="filter">
+          <input id="filter" type="search" placeholder="Filter by path…" />
+          <button id="copy" type="button">Copy changes as JSON</button>
+        </div>
+        <table class="changes">
+          <thead><tr><th>Change</th><th>Path</th><th>Original</th><th>Modified</th></tr></thead>
+          <tbody id="changes-body"></tbody>
+        </table>
+      </div>
+      <div id="tab-side" class="tab-panel" hidden>
+        <div class="side-wrap"><table class="side"><tbody id="side-body"></tbody></table></div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
